@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4facfe">
+    <title>Weather Pro Max</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="./style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+</head>
+
+<body>
+
+<div id="animated-bg"></div>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="left-sidebar glass-card">
+        <div class="sidebar-logo">
+            <div class="logo-icon">
+                <i class="fa-solid fa-cloud-sun"></i>
+            </div>
+            <div>
+                <h2>Weather Pro Max</h2>
+                <p>AI Weather System</p>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <button onclick="scrollToSection('main-weather')">
+                <i class="fa-solid fa-house"></i> Home
+            </button>
+            <button onclick="scrollToSection('forecastSectionMain')">
+                <i class="fa-solid fa-cloud"></i> Forecast
+            </button>
+            <button onclick="scrollToSection('chartSectionMain')">
+                <i class="fa-solid fa-chart-line"></i> Analytics
+            </button>
+            <button onclick="scrollToSection('weatherMapSection')">
+                <i class="fa-solid fa-map-location-dot"></i> Map
+            </button>
+            <button onclick="toggleDark()">
+                <i class="fa-solid fa-moon"></i> Theme
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="header glass-card">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-cloud-sun"></i>
+                </div>
+                <div>
+                    <h1>Weather Pro Max</h1>
+                    <p class="tagline">AI Powered Weather Intelligence</p>
+                </div>
+            </div>
+            <div class="clock-box">
+                <h2 id="liveClock">00:00:00</h2>
+                <p id="todayDate">Monday</p>
+            </div>
+            <div class="top-controls">
+                <select id="languageSelect" class="language-select" onchange="changeLanguage(this.value)">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="ur">اردو</option>
+                </select>
+                <button class="glass-btn" onclick="toggleDark()">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="glass-btn" id="unitBtn" onclick="toggleUnit()">°C</button>
+            </div>
+        </header>
+
+        <!-- GREETING -->
+        <section class="greeting-section">
+            <div class="greeting-card glass-card">
+                <div>
+                    <h2 id="greetingText">Good Morning ☀️</h2>
+                    <p>Welcome back to your premium weather dashboard</p>
+                </div>
+                <div class="greeting-icon">
+                    <i class="fa-solid fa-cloud-bolt"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEARCH -->
+        <section class="search-section">
+            <div class="search-wrapper glass-card">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="city" placeholder="Search city..." autocomplete="off">
+                    <button class="voice-btn" onclick="startVoiceSearch()">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                </div>
+                <div id="autocompleteBox" class="autocomplete-box"></div>
+            </div>
+            <button class="search-btn" onclick="getWeather()">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            <button class="location-btn" onclick="getLocationWeather()">
+                <i class="fa-solid fa-location-crosshairs"></i>
+            </button>
+        </section>
+
+        <!-- WEATHER HERO -->
+        <section class="hero-grid">
+            <section id="main-weather" class="main-weather-card glass-card">
+                <div id="weather-animation"></div>
+                <div class="weather-top">
+                    <div>
+                        <h2 id="cityName">Delhi</h2>
+                        <span id="weatherType">Clear</span>
+                    </div>
+                </div>
+                <div class="weather-icon-box">
+                    <img id="weatherIcon" src="" alt="Weather">
+                </div>
+                <div class="temp-box">
+                    <h1 id="temperature">32°C</h1>
+                    <p id="weatherDescription">Clear Sky</p>
+                </div>
+                <div class="minmax-box">
+                    <div class="glass-inner">
+                        <i class="fa-solid fa-temperature-arrow-down"></i>
+                        <span>Min</span>
+                        <b id="minTemp">25°C</b>
+                    </div>
+                    <div class="glass-inner">
+                        <i class="fa-solid fa-temperature-arrow-up"></i>
+                        <span>Max</span>
+                        <b id="maxTemp">35°C</b>
+                    </div>
+                </div>
+                <div class="weather-extra">
+                    <div class="glass-inner">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span id="countryName">India</span>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- QUICK STATS -->
+        <section class="quick-stats">
+            <div class="quick-card glass-card">
+                <i class="fa-solid fa-temperature-half"></i>
+                <span>Feels Like</span>
+                <h3 id="feelsLikeQuick">32°C</h3>
+            </div>
+            <div class="quick-card glass-card">
+                <i class="fa-solid fa-wind"></i>
+                <span>Wind</span>
+                <h3 id="windQuick">2m/s</h3>
+            </div>
+            <div class="quick-card glass-card">
+                <i class="fa-solid fa-droplet"></i>
+                <span>Humidity</span>
+                <h3 id="humidityQuick">82%</h3>
+            </div>
+            <div class="quick-card glass-card">
+                <i class="fa-solid fa-eye"></i>
+                <span>Visibility</span>
+                <h3 id="visibilityQuick">10km</h3>
+            </div>
+        </section>
+
+        <!-- DETAILS GRID -->
+        <section class="details-grid">
+            <div class="detail-card glass-card">
+                <i class="fa-solid fa-temperature-half"></i>
+                <h3>Feels Like</h3>
+                <p id="feelsLike">--</p>
+            </div>
+            <div class="detail-card glass-card">
+                <i class="fa-solid fa-droplet"></i>
+                <h3>Humidity</h3>
+                <p id="humidity">--</p>
+            </div>
+            <div class="detail-card glass-card">
+                <i class="fa-solid fa-wind"></i>
+                <h3>Wind</h3>
+                <p id="wind">--</p>
+            </div>
+            <div class="detail-card glass-card">
+                <i class="fa-solid fa-gauge-high"></i>
+                <h3>Pressure</h3>
+                <p id="pressure">--</p>
+            </div>
+            <div class="detail-card glass-card">
+                <i class="fa-solid fa-eye"></i>
+                <h3>Visibility</h3>
+                <!-- FIX: changed id="visibility" → id="visibilityCard" to match JS -->
+                <p id="visibilityCard">--</p>
+            </div>
+            <div class="detail-card glass-card">
+                <i class="fa-solid fa-sun"></i>
+                <h3>Sunrise</h3>
+                <p id="sunrise">--</p>
+            </div>
+            <div class="detail-card glass-card">
+                <i class="fa-solid fa-moon"></i>
+                <h3>Sunset</h3>
+                <p id="sunset">--</p>
+            </div>
+        </section>
+
+        <!-- AQI -->
+        <section class="aqi-wrapper glass-card">
+            <div class="aqi-header">
+                <h2>Air Quality Index</h2>
+                <span id="aqiText">Good</span>
+            </div>
+            <div class="aqi-meter">
+                <div id="aqiFill"></div>
+            </div>
+            <h1 id="aqiNumber">0</h1>
+        </section>
+
+        <!-- FAVORITES -->
+        <section class="favorites-section">
+            <div class="section-heading">
+                <h2>Favorite Cities</h2>
+                <button class="small-btn" onclick="saveFavoriteCity()">
+                    <i class="fa-solid fa-heart"></i> Save
+                </button>
+            </div>
+            <div id="favoriteCities" class="favorite-cities"></div>
+        </section>
+
+        <!-- FORECAST -->
+        <section id="forecastSectionMain" class="forecast-section">
+            <div class="section-heading">
+                <h2>Next Hours</h2>
+            </div>
+            <div id="forecast" class="forecast-container"></div>
+        </section>
+
+        <section class="forecast-section">
+            <div class="section-heading">
+                <h2>Next 7 Days</h2>
+            </div>
+            <div id="forecastContainer" class="forecast-container"></div>
+        </section>
+
+        <!-- CHART -->
+        <section id="chartSectionMain" class="chart-section glass-card">
+            <div class="section-heading">
+                <h2>Weather Analytics</h2>
+            </div>
+            <div class="chart-controls">
+                <button class="chart-btn" onclick="showTempChart()">Temperature</button>
+            </div>
+            <div class="chart-box">
+                <canvas id="tempChart"></canvas>
+            </div>
+        </section>
+
+        <!-- MAP -->
+        <section id="weatherMapSection" class="map-section">
+            <div class="section-heading">
+                <h2>Live Weather Map</h2>
+            </div>
+            <div class="map-box glass-card">
+                <div id="weatherMap"></div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav glass-card">
+    <button onclick="location.reload()">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+    </button>
+    <button onclick="getLocationWeather()">
+        <i class="fa-solid fa-location-dot"></i>
+        <span>Location</span>
+    </button>
+    <button onclick="document.getElementById('city').focus()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span>Search</span>
+    </button>
+    <button onclick="scrollToSection('forecastSectionMain')">
+        <i class="fa-solid fa-cloud"></i>
+        <span>Forecast</span>
+    </button>
+    <button onclick="scrollToSection('weatherMapSection')">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <span>Map</span>
+    </button>
+</nav>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden">Weather Updated</div>
+
+<!-- ALERT BOX -->
+<div id="alertBox" class="alert-box hidden">
+    <div class="alert-left">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <div class="alert-right">
+        <h3>Weather Alert</h3>
+        <p id="alertText">No active weather alerts</p>
+    </div>
+</div>
+
+<!-- LOADER -->
+<div id="loader" class="loader hidden">
+    <div class="loader-ring"></div>
+</div>
+
+<!-- FIX: removed defer so script runs immediately after DOM is parsed -->
+<script src="script.js"></script>
+
+</body>
+</html>
